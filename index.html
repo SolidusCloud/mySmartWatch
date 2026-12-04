@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<title>Smart Watch Dashboard</title>
+<style>
+:root{--bg:#08111f;--panel:#101e31;--panel2:#14263d;--line:#263b55;--text:#eef6ff;--muted:#91a7c1;--cyan:#52e0d0;--blue:#70a7ff;--gold:#ffc86b;--red:#ff7383}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 20% 0%,#17314b 0,transparent 42%),linear-gradient(135deg,#07101c,#0b1728 65%,#101c30);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:14px}
+.app{max-width:1200px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px}.brand{font-weight:800;letter-spacing:.12em;font-size:14px;color:var(--cyan)}.sub{font-size:11px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:30px}.top-actions{display:flex;align-items:center;gap:8px}.awake-btn{background:#203750;color:var(--text);border:1px solid #36516c;padding:8px 11px;font-size:11px}.awake-btn.on{background:#123f3b;border-color:#2b9c8d;color:#8ff5e5}
+.layout{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px}.panel{background:linear-gradient(145deg,rgba(21,39,61,.96),rgba(12,26,43,.96));border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:0 12px 35px #0003;min-width:0}.clock-panel{grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:420px}.eyebrow{font-size:10px;letter-spacing:.17em;color:var(--muted);font-weight:700}.dial{width:min(64vw,260px);height:min(64vw,260px);max-width:260px;max-height:260px;border-radius:50%;position:relative;margin:16px auto;background:radial-gradient(circle,#132941 0 58%,#0a1728 59% 68%,#233c57 69% 72%,#0c1b2d 73%);border:5px solid #29425e;box-shadow:inset 0 0 22px #0009,0 0 28px #52e0d01c}
+.dial:before{content:"";position:absolute;inset:10px;border:1px solid #38536e;border-radius:50%}
+.tick{position:absolute;left:50%;top:7px;width:2px;height:9px;background:#8aa3bd;transform-origin:50% 123px}.tick.major{height:14px;width:3px;background:var(--cyan)}
+.num{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:700;color:#dcecff}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:8px;z-index:3}.hour{width:6px;height:65px;background:#eaf4ff}.minute{width:4px;height:91px;background:var(--cyan)}.second{width:2px;height:103px;background:var(--gold)}.pin{position:absolute;z-index:5;width:13px;height:13px;border-radius:50%;background:var(--gold);left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #172b42}
+.digital{font-size:clamp(32px,6vw,48px);font-weight:750;letter-spacing:.04em;font-variant-numeric:tabular-nums}.date{color:var(--muted);font-size:13px;margin-top:3px}.zone{font-size:10px;color:var(--cyan);margin-top:8px}
+.panel h2{font-size:13px;margin:0 0 12px;letter-spacing:.06em}.weather-main{display:flex;align-items:center;gap:13px}.weather-icon{font-size:40px}.temp{font-size:35px;font-weight:750;line-height:1}.weather-desc{font-size:12px;color:var(--muted);margin-top:5px}.weather-meta{display:flex;gap:14px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.weather-meta b{color:var(--text);display:block;font-size:14px}.small-note{font-size:10px;color:var(--muted);margin-top:10px}
+.row{display:flex;gap:8px;align-items:center}.field{width:100%;min-width:0;background:#091727;border:1px solid #304760;color:var(--text);border-radius:10px;padding:10px;font:inherit;font-size:13px;outline:none}.field:focus{border-color:var(--cyan)}button{border:0;border-radius:10px;padding:10px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:var(--cyan);color:#08202a;white-space:nowrap}button.secondary{background:#203750;color:var(--text);border:1px solid #36516c}button.warn{background:#633342;color:#ffe8ec}button:active{transform:scale(.98)}.timer-display{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center;margin:7px 0 12px}.muted{color:var(--muted);font-size:11px}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.alarm-list{margin-top:10px;max-height:100px;overflow:auto}.alarm-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12px}.alarm-item button{padding:5px 8px}.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.calc-screen{width:100%;text-align:right;background:#081625;border:1px solid #304760;border-radius:10px;padding:12px;color:#fff;font-size:24px;margin-bottom:9px;font-variant-numeric:tabular-nums}.calc button{padding:12px 5px;background:#203750;color:#eaf4ff;font-size:15px}.calc button.op{color:var(--cyan)}.calc button.equal{background:var(--cyan);color:#08202a}.calc button.clear{color:#ff9eaa}.footer{text-align:center;color:#637b96;font-size:10px;margin:12px 0 3px}
+@media(max-width:760px){body{padding:9px}.layout{grid-template-columns:1fr 1fr;gap:9px}.clock-panel{grid-column:1/-1;grid-row:auto;min-height:0;padding:13px}.dial{width:190px;height:190px}.tick{transform-origin:50% 86px}.num{font-size:11px}.hour{height:48px}.minute{height:67px}.second{height:77px}.panel{padding:12px;border-radius:16px}.weather-panel{grid-column:1/-1}.digital{font-size:36px}}
+@media(max-width:520px){.layout{grid-template-columns:1fr 1fr}.clock-panel{grid-column:1/-1}.weather-panel{grid-column:1/-1}.timer-panel,.alarm-panel,.calc-panel{grid-column:span 1}.top{margin-bottom:8px}}
+@media(max-height:600px) and (orientation:landscape){body{padding:7px}.top{margin-bottom:7px}.layout{grid-template-columns:1.05fr 1fr 1fr;gap:8px}.clock-panel{grid-row:span 2;min-height:0;padding:9px}.dial{width: min(37vh,205px);height:min(37vh,205px);margin:7px auto}.tick{transform-origin:50% calc(min(37vh,205px)/2 - 7px)}.hour{height:48px}.minute{height:68px}.second{height:77px}.panel{padding:10px;border-radius:14px}.weather-panel{grid-column:auto}.digital{font-size:30px}.weather-icon{font-size:30px}.temp{font-size:28px}.timer-display{font-size:24px}.footer{margin-top:6px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div><div class="brand">◉ SMART WATCH</div><div class="sub">ALL-IN-ONE DASHBOARD</div></div><div class="top-actions"><div class="status" id="systemStatus">● SYSTEM ONLINE</div><button class="awake-btn" id="awakeToggle" type="button" aria-pressed="false">☀ จอค้าง: ปิด</button></div></header>
+ <main class="layout">
+  <section class="panel clock-panel">
+   <div class="eyebrow">LOCAL TIME</div>
+   <div class="dial" id="dial" aria-label="นาฬิกาแบบเข็ม">
+    <div id="hands"><div class="hand hour" id="hourHand"></div><div class="hand minute" id="minuteHand"></div><div class="hand second" id="secondHand"></div><div class="pin"></div></div>
+   </div>
+   <div class="digital" id="digital">--:--:--</div><div class="date" id="dateText">กำลังโหลดวันที่…</div><div class="zone" id="zoneText">LOCAL DEVICE TIME</div>
+  </section>
+  <section class="panel weather-panel">
+   <h2>☀ สภาพอากาศปัจจุบัน</h2>
+   <div class="weather-main"><div class="weather-icon" id="weatherIcon">🌤️</div><div><div class="temp" id="temperature">--°C</div><div class="weather-desc" id="weatherDesc">กำลังตรวจสอบสภาพอากาศ…</div></div></div>
+   <div class="weather-meta"><div>ความชื้น<b id="humidity">--%</b></div><div>ลม<b id="wind">-- km/h</b></div></div>
+   <div class="small-note" id="weatherPlace">ใช้ตำแหน่งอุปกรณ์ หรือพิกัดกรุงเทพฯ เป็นค่าเริ่มต้น</div>
+   <div class="controls"><button class="secondary" id="refreshWeather">↻ อัปเดตอากาศ</button></div>
+  </section>
+  <section class="panel alarm-panel">
+   <h2>◷ ตั้งเวลาปลุก</h2>
+   <div class="row"><input class="field" type="time" id="alarmTime" value="07:00"><button id="addAlarm">เพิ่ม</button></div>
+   <div class="muted" style="margin-top:7px">แจ้งเตือนในหน้านี้เมื่อถึงเวลา</div><div class="alarm-list" id="alarmList"><div class="muted">ยังไม่มีรายการปลุก</div></div>
+  </section>
+  <section class="panel timer-panel">
+   <h2>⏳ นับถอยหลัง</h2>
+   <div class="row"><input class="field" type="number" id="minutes" min="0" max="999" value="5" aria-label="นาที"><span class="muted">นาที</span><input class="field" type="number" id="seconds" min="0" max="59" value="0" aria-label="วินาที"></div>
+   <div class="timer-display" id="timerDisplay">05:00</div>
+   <div class="controls"><button id="timerStart">เริ่ม</button><button class="secondary" id="timerPause">พัก</button><button class="secondary" id="timerReset">รีเซ็ต</button></div>
+  </section>
+  <section class="panel calc-panel">
+   <h2>＋ เครื่องคิดเลข</h2>
+   <input class="calc-screen" id="calcScreen" value="0" readonly aria-label="ผลลัพธ์">
+   <div class="calc" id="calcKeys">
+    <button class="clear" data-key="AC">AC</button><button data-key="±">±</button><button data-key="%">%</button><button class="op" data-key="÷">÷</button>
+    <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button class="op" data-key="×">×</button>
+    <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="op" data-key="−">−</button>
+    <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="op" data-key="+">+</button>
+    <button data-key="0" style="grid-column:span 2">0</button><button data-key=".">.</button><button class="equal" data-key="=">=</button>
+   </div>
+  </section>
+ </main>
+ <div class="footer">SMART WATCH DASHBOARD · ใช้เวลาอ้างอิงจากอุปกรณ์ของคุณ</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+
+// Keep the Android/mobile display awake while this page is visible.
+let wakeLock=null;
+let keepAwake=localStorage.getItem('smartwatch_keep_awake')==='true';
+function updateAwakeUI(message){
+ const btn=$('awakeToggle');
+ btn.classList.toggle('on',keepAwake);
+ btn.textContent=keepAwake?'☀ จอค้าง: เปิด':'☀ จอค้าง: ปิด';
+ btn.setAttribute('aria-pressed',String(keepAwake));
+ if(message) $('systemStatus').textContent=message;
+}
+async function requestWakeLock(){
+ if(!keepAwake || document.visibilityState!=='visible') return;
+ if(!('wakeLock' in navigator)){
+  $('systemStatus').textContent='⚠ เบราว์เซอร์ไม่รองรับ';
+  return;
+ }
+ try{
+  if(!wakeLock || wakeLock.released){
+   wakeLock=await navigator.wakeLock.request('screen');
+   wakeLock.addEventListener('release',()=>{
+    if(keepAwake && document.visibilityState==='visible') $('systemStatus').textContent='↻ กำลังเชื่อมต่อจอค้าง…';
+   });
+  }
+  updateAwakeUI('● ป้องกันจอดับแล้ว');
+ }catch(err){
+  $('systemStatus').textContent='⚠ เปิดจอค้างไม่ได้';
+ }
+}
+async function releaseWakeLock(){
+ if(wakeLock){try{await wakeLock.release()}catch(e){} wakeLock=null;}
+}
+$('awakeToggle').addEventListener('click',async()=>{
+ keepAwake=!keepAwake;
+ localStorage.setItem('smartwatch_keep_awake',String(keepAwake));
+ if(keepAwake){updateAwakeUI('↻ กำลังเปิดจอค้าง…');await requestWakeLock();}
+ else{await releaseWakeLock();updateAwakeUI('● SYSTEM ONLINE');}
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible' && keepAwake) requestWakeLock();
+});
+window.addEventListener('pageshow',()=>{if(keepAwake) requestWakeLock()});
+updateAwakeUI();
+if(keepAwake) requestWakeLock();
+function tick(){
+ const d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+ $('digital').textContent=`${pad(h)}:${pad(m)}:${pad(s)}`;
+ $('dateText').textContent=d.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ $('zoneText').textContent='LOCAL · '+(Intl.DateTimeFormat().resolvedOptions().timeZone||'DEVICE TIME');
+ $('hourHand').style.transform=`translateX(-50%) rotate(${(h%12)*30+m*.5}deg)`;
+ $('minuteHand').style.transform=`translateX(-50%) rotate(${m*6+s*.1}deg)`;
+ $('secondHand').style.transform=`translateX(-50%) rotate(${s*6}deg)`;
+ checkAlarms(h,m,s);
+}
+for(let i=0;i<60;i++){let e=document.createElement('i');e.className='tick'+(i%5===0?' major':'');e.style.transform=`translateX(-50%) rotate(${i*6}deg)`;$('dial').appendChild(e)}
+for(let n=1;n<=12;n++){let e=document.createElement('span');e.className='num';let a=(n*30-90)*Math.PI/180;e.style.left=(50+40*Math.cos(a))+'%';e.style.top=(50+40*Math.sin(a))+'%';e.textContent=n;$('dial').appendChild(e)}
+tick();setInterval(tick,250);
+
+const alarms=[];let lastAlarm='';
+function renderAlarms(){$('alarmList').innerHTML=alarms.length?'':'<div class="muted">ยังไม่มีรายการปลุก</div>';alarms.forEach((a,i)=>{let row=document.createElement('div');row.className='alarm-item';let label=document.createElement('span');label.textContent=(a.enabled?'🔔 ':'⏸ ')+a.time;let btn=document.createElement('button');btn.className='secondary';btn.textContent='ลบ';btn.onclick=()=>{alarms.splice(i,1);renderAlarms()};row.append(label,btn);$('alarmList').append(row)})}
+$('addAlarm').onclick=()=>{let t=$('alarmTime').value;if(!t)return;if(alarms.some(a=>a.time===t&&a.enabled)){alert('มีเวลาปลุกนี้อยู่แล้ว');return}alarms.push({time:t,enabled:true});renderAlarms()};
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(c.currentTime+1.2);o.onended=()=>c.close()}catch(e){}}
+function checkAlarms(h,m,s){if(s!==0)return;let t=pad(h)+':'+pad(m);if(t===lastAlarm)return;let due=alarms.filter(a=>a.enabled&&a.time===t);if(due.length){lastAlarm=t;beep();alert('⏰ ถึงเวลาปลุก '+t)}}
+
+let remaining=300,timerId=null;
+function showTimer(){let mm=Math.floor(remaining/60),ss=remaining%60;$('timerDisplay').textContent=pad(mm)+':'+pad(ss)}
+$('timerStart').onclick=()=>{if(timerId)return;if(remaining<=0){remaining=Math.max(0,Number($('minutes').value||0)*60+Number($('seconds').value||0));}if(remaining<=0)return;timerId=setInterval(()=>{remaining--;showTimer();if(remaining<=0){clearInterval(timerId);timerId=null;beep();alert('⏳ หมดเวลานับถอยหลังแล้ว')}},1000)};
+$('timerPause').onclick=()=>{clearInterval(timerId);timerId=null};
+$('timerReset').onclick=()=>{clearInterval(timerId);timerId=null;remaining=Math.max(0,Math.min(59999,Number($('minutes').value||0)*60+Number($('seconds').value||0)));showTimer()};
+$('minutes').onchange=$('seconds').onchange=()=>{if(!timerId){remaining=Math.max(0,Math.min(59999,Number($('minutes').value||0)*60+Number($('seconds').value||0)));showTimer()}};
+showTimer();
+
+// Simple calculator: token-based evaluation, no eval().
+let expr='',fresh=true;
+function calcDisplay(v){$('calcScreen').value=v||'0'}
+function calculate(input){
+ const tokens=input.match(/(?:\d+\.?\d*|\.\d+)|[+\-×÷]/g);if(!tokens||tokens.join('')!==input)return NaN;
+ let vals=[],ops=[],i=0;const prec=o=>(o==='×'||o==='÷')?2:1;
+ while(i<tokens.length){let t=tokens[i++];if(!isNaN(Number(t))){vals.push(Number(t));while(ops.length&&prec(ops.at(-1))===2){let op=ops.pop(),b=vals.pop(),a=vals.pop();if(op==='÷'&&b===0)return NaN;vals.push(op==='×'?a*b:a/b)}}else{if(i===1)return NaN;ops.push(t)}}
+ while(ops.length){let op=ops.shift(),a=vals.shift(),b=vals.shift();vals.unshift(op==='+'?a+b:op==='−'?a-b:NaN)}return vals[0];
+}
+$('calcKeys').addEventListener('click',e=>{let k=e.target.dataset.key;if(!k)return;
+ if(k==='AC'){expr='';fresh=true;calcDisplay('0');return}
+ if(k==='='){let result=calculate(expr);if(Number.isFinite(result)){expr=String(Number(result.toPrecision(12)));calcDisplay(expr);fresh=true}else calcDisplay('Error');return}
+ if(k==='±'){if(expr&&!/[+\-×÷]$/.test(expr)){let match=expr.match(/(\d*\.?\d+)$/);if(match){let start=expr.length-match[0].length;expr=expr.slice(0,start)+(Number(match[0])*-1)}}calcDisplay(expr);return}
+ if(k==='%'){let match=expr.match(/(\d*\.?\d+)$/);if(match){let start=expr.length-match[0].length;expr=expr.slice(0,start)+String(Number(match[0])/100)}calcDisplay(expr);return}
+ if(fresh&&!['+','−','×','÷'].includes(k)){expr='';fresh=false}
+ if('0123456789'.includes(k)){expr+=k}else if(k==='.'){let part=expr.split(/[+\-×÷]/).pop();if(!part.includes('.'))expr+=(part?'': '0')+'.'}else{if(!expr)return;if(/[+\-×÷]$/.test(expr))expr=expr.slice(0,-1);expr+=k}
+ calcDisplay(expr)
+});
+
+// Open-Meteo: no API key required. Uses browser location when allowed; Bangkok fallback.
+const codes={0:['ท้องฟ้าแจ่มใส','☀️'],1:['แดดออกเล็กน้อย','🌤️'],2:['มีเมฆบางส่วน','⛅'],3:['เมฆมาก','☁️'],45:['มีหมอก','🌫️'],48:['หมอกจับตัว','🌫️'],51:['ฝนปรอยเล็กน้อย','🌦️'],53:['ฝนปรอย','🌦️'],55:['ฝนปรอยหนัก','🌧️'],61:['ฝนเล็กน้อย','🌧️'],63:['ฝนปานกลาง','🌧️'],65:['ฝนตกหนัก','🌧️'],71:['หิมะตกเล็กน้อย','🌨️'],73:['หิมะตก','🌨️'],75:['หิมะตกหนัก','❄️'],80:['ฝนซู่','🌦️'],81:['ฝนซู่ปานกลาง','🌧️'],82:['ฝนซู่หนัก','⛈️'],95:['พายุฝนฟ้าคะนอง','⛈️'],96:['พายุฝนและลูกเห็บ','⛈️'],99:['พายุฝนรุนแรง','⛈️']};
+async function loadWeather(lat=13.7563,lon=100.5018,place='กรุงเทพฯ (ค่าเริ่มต้น)'){
+ $('weatherDesc').textContent='กำลังโหลดข้อมูล…';
+ try{let url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto`;
+ let r=await fetch(url);if(!r.ok)throw Error('Weather request failed');let j=await r.json(),c=j.current,desc=codes[c.weather_code]||['สภาพอากาศทั่วไป','🌡️'];
+ $('temperature').textContent=Math.round(c.temperature_2m)+'°C';$('humidity').textContent=c.relative_humidity_2m+'%';$('wind').textContent=Math.round(c.wind_speed_10m)+' km/h';$('weatherDesc').textContent=desc[0];$('weatherIcon').textContent=desc[1];$('weatherPlace').textContent=place+' · อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+ }catch(e){$('weatherDesc').textContent='ไม่สามารถโหลดข้อมูลอากาศได้';$('weatherPlace').textContent='ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง'}
+}
+function refreshWeather(){if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>loadWeather(p.coords.latitude,p.coords.longitude,'ตำแหน่งปัจจุบัน'),()=>loadWeather(),{timeout:7000})}else loadWeather()}
+$('refreshWeather').onclick=refreshWeather;refreshWeather();
+</script>
+</body>
+</html>
